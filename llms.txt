@@ -7,9 +7,9 @@ Website: https://keepthread.jianlanzhiwei.com/
 Changelog: https://keepthread.jianlanzhiwei.com/changelog.html
 Chrome Web Store: https://chromewebstore.google.com/detail/mgoimbdbkbfkkobhbbfflmhjklfppkaf
 Microsoft Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/egenkjkggankklhmildnhiccfgjepani
-Firefox Add-ons (AMO): https://addons.mozilla.org/en-US/firefox/addon/keepthread/ (MV3 for Firefox 142+; v1.4.5 submitted & awaiting review on 2026-11-28)
+Firefox Add-ons (AMO): https://addons.mozilla.org/en-US/firefox/addon/keepthread/ (MV3 for Firefox 142+; v1.4.5 awaiting initial review as of 2026-11-30)
 Support: support@jianlanzhiwei.com
-Store status (2026-11-28): v1.4.5 submitted & in review across Chrome Web Store, Microsoft Edge Add-ons, and Firefox AMO (verified live: Chrome Web Store v1.4.4, Microsoft Edge Add-ons v1.3.0).
+Store status (2026-11-30): v1.4.5 is live on Chrome Web Store; Microsoft Edge Add-ons currently serves v1.3.0 (v1.4.5 in review); Firefox AMO v1.4.5 is awaiting initial review.
 Latest in v1.4.5: Capture Open AI Tabs skips suspected partial chats and lists their source tabs under Needs Full Capture. Open the original tab, run Full Capture in the extension, and save the recovered conversation.
 
 ## Key Facts
@@ -44,6 +44,6 @@ Latest in v1.4.5: Capture Open AI Tabs skips suspected partial chats and lists t
 - [Export Grok to Obsidian](https://keepthread.jianlanzhiwei.com/export-grok-to-obsidian.html): Auto-scroll full capture for long virtualized Grok threads, reasoning callouts, citations, and code blocks.
 - [Quick Start Guide & Lossless Sync](https://keepthread.jianlanzhiwei.com/guide.html): 30-second Vault setup walkthrough, lossless notes preservation, and custom template guide.
 - [KeepThread vs Obsidian Web Clipper & ChatGPT Exporters (2026 Comparison)](https://keepthread.jianlanzhiwei.com/compare.html): Feature-by-feature comparison covering 8 AI platforms, lossless re-sync, LaTeX fidelity, citations, local image archiving, and Obsidian Bases.
-- [Public Changelog & Release Notes](https://keepthread.jianlanzhiwei.com/changelog.html): Release notes for v1.4.5 (in review across Chrome, Edge & Firefox) and earlier versions including v1.4.4 (Capture Open AI Tabs, Bulk Sync Retry Failed, per-note default tag toggle, Perplexity Reasoning callouts, code `<br>`/`<div>` & MathML fidelity), v1.4.3 (FileSystem permission & startup deadlock resilience), and v1.4.2 (Claude Artifacts, free single-thread image ZIP, Firefox MV3 mode).
+- [Public Changelog & Release Notes](https://keepthread.jianlanzhiwei.com/changelog.html): Release notes for v1.4.5 (live on Chrome Web Store; in review on Edge & Firefox) and earlier versions including v1.4.4 (Capture Open AI Tabs, Bulk Sync Retry Failed, per-note default tag toggle, Perplexity Reasoning callouts, code `<br>`/`<div>` & MathML fidelity), v1.4.3 (FileSystem permission & startup deadlock resilience), and v1.4.2 (Claude Artifacts, free single-thread image ZIP, Firefox MV3 mode).
 - [Free ChatGPT & DeepSeek LaTeX to Obsidian Markdown Converter](https://keepthread.jianlanzhiwei.com/tools/fix-ai-latex.html): Free browser-based tool that converts `\[...\]` / `\(...\)` AI math output into clean Obsidian `$` / `$$` Markdown locally.
 - [Privacy Policy](https://keepthread.jianlanzhiwei.com/privacy.html): Zero-cloud architecture, minimal 20-host permissions, local image archiving transparency, and Dodo Payments license key verification details.
