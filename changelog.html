@@ -157,9 +157,22 @@
         lossless Obsidian re-sync, local image archiving, and cross-browser packaging.
       </p>
 
-      <article class="release latest" id="v1-4-5">
+      <article class="release latest" id="v1-4-6">
         <div class="rel-head">
-          <div class="rel-ver">v1.4.5 <span class="tag">Live on Chrome &amp; Firefox</span> <span class="tag tag-purple">In review · Edge</span></div>
+          <div class="rel-ver">v1.4.6 <span class="tag">Live on Firefox</span> <span class="tag tag-purple">In review · Chrome &amp; Edge</span></div>
+          <span class="rel-date">2026-12-01</span>
+        </div>
+        <ul>
+          <li><strong>Relative, lazy &amp; same-origin <code>blob:</code> chat images.</strong> Resolves relative-path, <code>data-src</code> / <code>srcset</code>, and same-origin <code>blob:</code> chat images cleanly into Markdown and localizes them into Vault sync, single-thread <code>.zip</code>, and Bulk ZIP exports—with strict URL allowlist and raster magic-byte validation.</li>
+          <li><strong>Cleaner math inside code blocks.</strong> Deduplicates embedded KaTeX, MathJax, and MathML layers inside fenced code blocks, <code>.code-line</code> panes, and inline code while preserving HTML-only KaTeX and plain code verbatim.</li>
+          <li><strong>Cleaner Gemini &amp; AI Studio thinking blocks.</strong> Strips collapsible thinking toggle headers (such as <code>Show thinking</code> and <code>Thought for 1m 12s</code>) without touching genuine reasoning prose, lists, or tables.</li>
+          <li><strong>Sleeping tab recovery, Bulk Sync reason badges &amp; empty-archive backup restore.</strong> Separates Memory-Saver sleeping tabs into a dedicated <strong>Sleeping / Unresponsive Tabs</strong> list with one-click <strong>Wake tab</strong>, labels skipped Bulk Sync threads (<code>Partial DOM</code>, <code>Scope mismatch</code>, <code>Sync error</code>), and adds <strong>Import .json Backup</strong> directly to the empty Archive view.</li>
+        </ul>
+      </article>
+
+      <article class="release" id="v1-4-5">
+        <div class="rel-head">
+          <div class="rel-ver">v1.4.5 <span class="tag">Live on Chrome</span></div>
           <span class="rel-date">2026-11-28</span>
         </div>
         <ul>
