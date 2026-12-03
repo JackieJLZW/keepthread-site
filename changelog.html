@@ -157,7 +157,21 @@
         lossless Obsidian re-sync, local image archiving, and cross-browser packaging.
       </p>
 
-      <article class="release latest" id="v1-4-6">
+      <article class="release latest" id="v1-4-7">
+        <div class="rel-head">
+          <div class="rel-ver">v1.4.7 <span class="tag tag-purple">In review · Chrome &amp; Firefox</span> <span class="tag tag-purple">Staged · Edge</span></div>
+          <span class="rel-date">2026-12-03</span>
+        </div>
+        <ul>
+          <li><strong>Hardened lossless notes preservation.</strong> Preserves handwritten notes even when typed above the invisible <code>&lt;!-- keepthread:notes:start --&gt;</code> marker in Obsidian Live Preview or after accidental partial marker deletion in Source mode, while keeping literal markers inside fenced code blocks 100% immune.</li>
+          <li><strong>Smarter virtual-scroll Full Capture.</strong> Prevents false aborts on unsaved or static-URL chats with synthetic IDs (while still aborting on real cross-thread SPA navigation) and targets the conversation scroll container instead of taller open Artifact/Canvas sidebars.</li>
+          <li><strong>Generated images, multi-block replies &amp; <code>application/octet-stream</code> CDNs.</strong> Preserves assistant-generated images outside the first markdown node and multi-block answers on ChatGPT, Gemini, DeepSeek &amp; GLM; sniffs real PNG/JPEG/WebP/GIF/AVIF magic bytes on generic binary CDN responses (rejecting disguised HTML); and sanitizes Markdown URLs and Obsidian <code>![[...|alt]]</code> embeds.</li>
+          <li><strong>Zero <code>Thinking: Off</code> citation leaks.</strong> Excludes thinking/reasoning containers from <code>## Sources</code> across ChatGPT, Claude, Grok &amp; GLM when Thinking is toggled Off, and aligns the floating Context button with your Thinking &amp; Citations settings.</li>
+          <li><strong>Markdown fidelity, Firefox URI safety &amp; Vault UX.</strong> Fixes nested ordered list indentation, blockquote <code>\[...\]</code> LaTeX prefixes, wikilink-safe filenames/index escaping, Firefox-safe <code>obsidian://</code> &amp; <code>mailto:</code> handoff (zero <code>Illegal URL</code> errors or ghost blank tabs), multi-word + <code>#tag</code> Archive search, live reused Vault tab intent delivery, and read-only download tag-dirty isolation.</li>
+        </ul>
+      </article>
+
+      <article class="release" id="v1-4-6">
         <div class="rel-head">
           <div class="rel-ver">v1.4.6 <span class="tag">Live on Chrome &amp; Firefox</span> <span class="tag tag-purple">In review · Edge</span></div>
           <span class="rel-date">2026-12-01</span>
