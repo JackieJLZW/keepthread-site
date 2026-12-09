@@ -288,7 +288,7 @@
           Ready · 0 bytes ever leave your browser
         </div>
         <div style="font-size:12px;">
-          Code blocks (<code>```</code>) and inline code (<code>`...`</code>) are safely protected.
+          Code blocks (<code>```</code> / <code>~~~</code>, incl. quoted &amp; list-nested fences) and inline code (<code>`...`</code>) are safely protected.
         </div>
       </div>
 
@@ -397,6 +397,148 @@ pattern = r"\\[(.*?)\\]"
 print("Ready for Obsidian")
 \`\`\``;
 
+      function isEscaped(str, idx) {
+        let backslashes = 0;
+        for (let i = idx - 1; i >= 0 && str[i] === '\\'; i--) {
+          backslashes++;
+        }
+        return backslashes % 2 === 1;
+      }
+
+      /**
+       * Splits Markdown into alternating prose (isCode: false) and code (isCode: true) segments.
+       * Mirrors KeepThread extension's splitMarkdownByCodeSegments: protects ``` and ~~~ fences
+       * of length >= 3 (including blockquote-prefixed and list-nested fences, unclosed trailing
+       * fences, and inline backtick spans of arbitrary length) without placeholder strings.
+       */
+      function splitMarkdownByCodeSegments(md) {
+        if (!md) return [];
+
+        const pass1 = [];
+        const lines = md.match(/[^\n]*\n|[^\n]+/g) || [];
+
+        let inFence = false;
+        let fenceChar = '';
+        let fenceLen = 0;
+        let fenceQuoteDepth = 0;
+        let buf = '';
+
+        const flushPass1 = (isCode) => {
+          if (!buf) return;
+          if (pass1.length > 0 && pass1[pass1.length - 1].isCode === isCode) {
+            pass1[pass1.length - 1].text += buf;
+          } else {
+            pass1.push({ text: buf, isCode });
+          }
+          buf = '';
+        };
+
+        for (const rawLine of lines) {
+          const lineNoNl = rawLine.endsWith('\n') ? rawLine.slice(0, -1) : rawLine;
+          const strippedCr = lineNoNl.endsWith('\r') ? lineNoNl.slice(0, -1) : lineNoNl;
+
+          if (!inFence) {
+            const openMatch = strippedCr.match(
+              /^([ \t]*(?:>[ \t]*|(?:[-*+](?:[ \t]+\[[ xX]\])?|\d{1,9}[.)])[ \t]+)*)(`{3,}|~{3,})(.*)$/,
+            );
+            if (openMatch) {
+              const prefix = openMatch[1] || '';
+              const marker = openMatch[2];
+              const info = openMatch[3] || '';
+              // CommonMark rule: backtick fence info string cannot contain backticks (that's inline code)
+              if (marker[0] === '~' || !info.includes('`')) {
+                flushPass1(false);
+                inFence = true;
+                fenceChar = marker[0];
+                fenceLen = marker.length;
+                fenceQuoteDepth = (prefix.match(/>/g) || []).length;
+                buf += rawLine;
+                continue;
+              }
+            }
+            buf += rawLine;
+          } else {
+            buf += rawLine;
+            const closeMatch = strippedCr.match(/^([ \t]*(?:>[ \t]*)*)(`{3,}|~{3,})[ \t]*$/);
+            if (
+              closeMatch &&
+              closeMatch[2][0] === fenceChar &&
+              closeMatch[2].length >= fenceLen &&
+              (closeMatch[1].match(/>/g) || []).length === fenceQuoteDepth
+            ) {
+              flushPass1(true);
+              inFence = false;
+              fenceChar = '';
+              fenceLen = 0;
+              fenceQuoteDepth = 0;
+            }
+          }
+        }
+        flushPass1(inFence);
+
+        // Pass 2: split inline code spans of arbitrary backtick run length inside non-fenced prose
+        const finalSegments = [];
+        const pushSeg = (text, isCode) => {
+          if (!text) return;
+          if (finalSegments.length > 0 && finalSegments[finalSegments.length - 1].isCode === isCode) {
+            finalSegments[finalSegments.length - 1].text += text;
+          } else {
+            finalSegments.push({ text, isCode });
+          }
+        };
+
+        for (const seg of pass1) {
+          if (seg.isCode || !seg.text.includes('`')) {
+            pushSeg(seg.text, seg.isCode);
+            continue;
+          }
+
+          const s = seg.text;
+          let cursor = 0;
+          let i = 0;
+          while (i < s.length) {
+            if (s[i] !== '`' || isEscaped(s, i)) {
+              i++;
+              continue;
+            }
+            let runEnd = i;
+            while (runEnd < s.length && s[runEnd] === '`') runEnd++;
+            const runLen = runEnd - i;
+
+            let searchPos = runEnd;
+            let foundClose = -1;
+            while (searchPos < s.length) {
+              if (s[searchPos] === '\n' && s[searchPos + 1] === '\n') {
+                break;
+              }
+              if (s[searchPos] === '`') {
+                let cEnd = searchPos;
+                while (cEnd < s.length && s[cEnd] === '`') cEnd++;
+                if (cEnd - searchPos === runLen) {
+                  foundClose = cEnd;
+                  break;
+                }
+                searchPos = cEnd;
+                continue;
+              }
+              searchPos++;
+            }
+
+            if (foundClose !== -1) {
+              pushSeg(s.slice(cursor, i), false);
+              pushSeg(s.slice(i, foundClose), true);
+              cursor = foundClose;
+              i = foundClose;
+            } else {
+              i = runEnd;
+            }
+          }
+          pushSeg(s.slice(cursor), false);
+        }
+
+        return finalSegments;
+      }
+
       function convertMarkdown(raw) {
         if (!raw) {
           return { text: '', displayCount: 0, inlineCount: 0, thinkCount: 0, chromeCount: 0 };
@@ -407,100 +549,150 @@ print("Ready for Obsidian")
         let thinkCount = 0;
         let chromeCount = 0;
 
-        // Protect fenced code blocks and inline code spans first
-        const placeholders = [];
-        const stash = (match) => {
-          const token = '@@KT_CODE_' + placeholders.length + '@@';
-          placeholders.push(match);
-          return token;
-        };
+        const normalized = raw.replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ');
+        const segments = splitMarkdownByCodeSegments(normalized);
 
-        let text = raw.replace(/\r\n/g, '\n').replace(/\u00a0/g, ' ');
-        text = text.replace(/```[\s\S]*?```/g, stash);
-        text = text.replace(/`[^`\n]+`/g, stash);
+        // Apply prose-only transforms strictly to non-code segments (code stays byte-for-byte untouched)
+        const transformedSegments = segments.map((seg) => {
+          if (seg.isCode) return seg;
+          let text = seg.text;
 
-        // 1. Wrap <think>...</think> into Obsidian collapsible callouts
+          // 1. Strip stray UI copy-paste chrome lines
+          if (optChrome.checked) {
+            text = text.replace(
+              /^[ \t]*(?:Copy code|Copy|Copied!?|Edit|Thought for \d+\s*(?:s|sec|seconds?)|Show thinking)[ \t]*\n?/gim,
+              () => {
+                chromeCount++;
+                return '';
+              },
+            );
+          }
+
+          // 2. Convert \[ ... \] display math and \( ... \) inline math
+          if (optDelimiters.checked) {
+            text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_m, expr) => {
+              displayCount++;
+              return '\n$$\n' + expr.trim() + '\n$$\n';
+            });
+
+            text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_m, expr) => {
+              inlineCount++;
+              return '$' + expr.trim() + '$';
+            });
+          }
+
+          // 3. Trim broken leading/trailing spaces inside single-line $ ... $ (skipping $$...$$ display blocks)
+          if (optTrimInline.checked) {
+            const parts = text.split(/(\$\$[\s\S]*?\$\$)/g);
+            text = parts
+              .map((part, idx) => {
+                if (idx % 2 === 1) return part; // display math $$...$$ untouched
+                return part
+                  .split('\n')
+                  .map((line) => {
+                    const positions = [];
+                    for (let i = 0; i < line.length; i++) {
+                      if (line[i] === '$' && !isEscaped(line, i)) {
+                        positions.push(i);
+                      }
+                    }
+                    if (positions.length < 2) return line;
+                    let out = '';
+                    let cursor = 0;
+                    for (let p = 0; p + 1 < positions.length; p += 2) {
+                      const open = positions[p];
+                      const close = positions[p + 1];
+                      const inner = line.slice(open + 1, close);
+                      const trimmed = inner.trim();
+                      const hasEdgeSpace = inner !== trimmed;
+                      const looksLikeCurrency =
+                        /^\d[\d,.]*(?:\s|$)/.test(trimmed) && !/[\\^_=+\-*/]/.test(trimmed);
+                      out += line.slice(cursor, open);
+                      if (hasEdgeSpace && trimmed && !looksLikeCurrency) {
+                        inlineCount++;
+                        out += '$' + trimmed + '$';
+                      } else {
+                        out += line.slice(open, close + 1);
+                      }
+                      cursor = close + 1;
+                    }
+                    out += line.slice(cursor);
+                    return out;
+                  })
+                  .join('\n');
+              })
+              .join('');
+          }
+
+          // Clean trailing spaces and excessive blank lines inside prose segments only
+          text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+          return { text, isCode: false };
+        });
+
+        // 4. Wrap prose <think>...</think> into Obsidian collapsible callouts (supporting code blocks inside <think>,
+        //    while ignoring any <think> tags that live inside code blocks or inline code spans)
+        let outputText = '';
         if (optThink.checked) {
-          text = text.replace(/<think>([\s\S]*?)<\/think>/gi, (_m, inner) => {
-            thinkCount++;
-            const lines = inner
-              .trim()
-              .split('\n')
-              .map((l) => (l.trim() ? '> ' + l : '>'));
-            return '> [!note]- Thinking Process\n' + lines.join('\n') + '\n';
-          });
-        }
+          const tokens = [];
+          for (const seg of transformedSegments) {
+            if (seg.isCode) {
+              tokens.push({ kind: 'text', text: seg.text });
+              continue;
+            }
+            const pieces = seg.text.split(/(<\/?think>)/gi);
+            for (const piece of pieces) {
+              if (!piece) continue;
+              const lower = piece.toLowerCase();
+              if (lower === '<think>') {
+                tokens.push({ kind: 'open', text: piece });
+              } else if (lower === '</think>') {
+                tokens.push({ kind: 'close', text: piece });
+              } else {
+                tokens.push({ kind: 'text', text: piece });
+              }
+            }
+          }
 
-        // 2. Strip stray UI copy-paste chrome lines
-        if (optChrome.checked) {
-          text = text.replace(
-            /^[ \t]*(?:Copy code|Copy|Copied!?|Edit|Thought for \d+\s*(?:s|sec|seconds?)|Show thinking)[ \t]*\n?/gim,
-            () => {
-              chromeCount++;
-              return '';
-            },
-          );
-        }
-
-        // 3. Convert \[ ... \] display math -> $$\n...\n$$
-        if (optDelimiters.checked) {
-          text = text.replace(/\\\[([\s\S]*?)\\\]/g, (_m, expr) => {
-            displayCount++;
-            return '\n$$\n' + expr.trim() + '\n$$\n';
-          });
-
-          // Convert \( ... \) inline math -> $...$
-          text = text.replace(/\\\(([\s\S]*?)\\\)/g, (_m, expr) => {
-            inlineCount++;
-            return '$' + expr.trim() + '$';
-          });
-        }
-
-        // 4. Trim broken leading/trailing spaces inside single-line $ ... $ using balanced token scan
-        if (optTrimInline.checked) {
-          // Stash display math $$...$$ first so scanner only sees single inline $ pairs
-          text = text.replace(/\$\$[\s\S]*?\$\$/g, stash);
-          text = text
-            .split('\n')
-            .map((line) => {
-              const positions = [];
-              for (let i = 0; i < line.length; i++) {
-                if (line[i] === '$' && line[i - 1] !== '\\') {
-                  positions.push(i);
+          const outChunks = [];
+          for (let i = 0; i < tokens.length; i++) {
+            const tok = tokens[i];
+            if (tok.kind === 'open') {
+              let closeIdx = -1;
+              for (let j = i + 1; j < tokens.length; j++) {
+                if (tokens[j].kind === 'close') {
+                  closeIdx = j;
+                  break;
                 }
               }
-              if (positions.length < 2) return line;
-              let out = '';
-              let cursor = 0;
-              for (let p = 0; p + 1 < positions.length; p += 2) {
-                const open = positions[p];
-                const close = positions[p + 1];
-                const inner = line.slice(open + 1, close);
-                const trimmed = inner.trim();
-                const hasEdgeSpace = inner !== trimmed;
-                const looksLikeCurrency = /^\d[\d,.]*(?:\s|$)/.test(trimmed) && !/[\\^_=+\-*/]/.test(trimmed);
-                out += line.slice(cursor, open);
-                if (hasEdgeSpace && trimmed && !looksLikeCurrency) {
-                  inlineCount++;
-                  out += '$' + trimmed + '$';
-                } else {
-                  out += line.slice(open, close + 1);
-                }
-                cursor = close + 1;
+              if (closeIdx !== -1) {
+                thinkCount++;
+                const inner = tokens
+                  .slice(i + 1, closeIdx)
+                  .map((t) => t.text)
+                  .join('')
+                  .replace(/^\n+|\n+$/g, '');
+                const lines = inner
+                  .split('\n')
+                  .map((l) => (l.trim() ? '> ' + l : '>'));
+                outChunks.push('> [!note]- Thinking Process\n' + lines.join('\n') + '\n');
+                i = closeIdx;
+                continue;
               }
-              out += line.slice(cursor);
-              return out;
-            })
-            .join('\n');
+            }
+            outChunks.push(tok.text);
+          }
+          outputText = outChunks.join('');
+        } else {
+          outputText = transformedSegments.map((s) => s.text).join('');
         }
 
-        // Restore stashed code blocks
-        text = text.replace(/@@KT_CODE_(\d+)@@/g, (_m, idx) => placeholders[Number(idx)] || '');
+        // Trim only leading/trailing blank newlines (never altering code indentation or code-internal blank lines)
+        outputText = outputText.replace(/^\n+/, '').replace(/\n+$/, '');
+        if (transformedSegments.length > 0 && !transformedSegments[0].isCode) {
+          outputText = outputText.replace(/^[ \t]+\n/, '');
+        }
 
-        // Clean excessive blank lines
-        text = text.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-
-        return { text, displayCount, inlineCount, thinkCount, chromeCount };
+        return { text: outputText, displayCount, inlineCount, thinkCount, chromeCount };
       }
 
       function runConvert() {
