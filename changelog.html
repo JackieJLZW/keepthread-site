@@ -157,9 +157,22 @@
         lossless Obsidian re-sync, local image archiving, and cross-browser packaging.
       </p>
 
-      <article class="release latest" id="v1-4-7">
+      <article class="release latest" id="v1-5-0">
         <div class="rel-head">
-          <div class="rel-ver">v1.4.7 <span class="tag">Live · Chrome / Firefox / Edge</span></div>
+          <div class="rel-ver">v1.5.0 <span class="tag">Submitted · Chrome / Firefox / Edge</span></div>
+          <span class="rel-date">2026-12-14</span>
+        </div>
+        <ul>
+          <li><strong>Zero-MCP Local <code>@Vault</code> Recall across all 8 AI web chats (<code>Alt+Shift+V</code>).</strong> Incrementally index your real local Obsidian Vault <code>.md</code> notes into browser IndexedDB (Chromium <code>FileSystemDirectoryHandle</code> + Firefox folder picker) with strict per-Vault isolation and zero cloud uploads. Open the Shadow DOM <code>@Vault</code> command palette inside ChatGPT, Claude, Gemini, Perplexity, DeepSeek, Grok, Kimi, or GLM to search by title, YAML alias, or <code>#tag</code>, preview token budgets, and inject cleaned context directly into the chat composer (with readback verification and clipboard fallback).</li>
+          <li><strong>Pro 1-hop <code>[[wikilink]]</code> graph neighbor discovery &amp; 8-note bundles.</strong> Free users index their newest 50 Vault notes (up to 2 notes per recall) with locked previews of real 1-hop linked notes; Lifetime Pro unlocks full-Vault indexing (up to 5,000 notes), 8-note bundles, and one-click outgoing + backlink neighbor bundling.</li>
+          <li><strong>Real-Vault <code>[[wikilink]]</code> weaving &amp; Cross-AI Topic Threading.</strong> Syncing conversations back to Obsidian automatically links recalled notes, exact Vault title/alias mentions, and cross-AI topic-matched prior chats into lossless YAML <code>related:</code> (preserving handwritten links and custom <code>[[Target|Alias]]</code> labels) and <code>**Related:**</code>, with interactive toggle chips in Vault preview.</li>
+          <li><strong>Pro code-immune inline prose <code>[[wikilinks]]</code> &amp; lossless Daily Note backlinks.</strong> Optional Pro inline weaving links first prose mentions while strictly protecting code fences, inline code, LaTeX math (including currency-adjacent formulas), HTML tags/<code>&lt;summary&gt;</code>, Obsidian callouts, and balanced-paren URLs. Optional Pro Daily Note backlinks append idempotent entries under your chosen heading (e.g. <code>Daily/{date}.md</code>) without ever clobbering handwritten journal entries or duplicating on rename.</li>
+        </ul>
+      </article>
+
+      <article class="release" id="v1-4-7">
+        <div class="rel-head">
+          <div class="rel-ver">v1.4.7 <span class="tag tag-purple">Live · Chrome / Firefox / Edge</span></div>
           <span class="rel-date">2026-12-03</span>
         </div>
         <ul>
