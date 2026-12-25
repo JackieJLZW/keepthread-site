@@ -157,9 +157,22 @@
         lossless Obsidian re-sync, local image archiving, and cross-browser packaging.
       </p>
 
-      <article class="release latest" id="v1-5-0">
+      <article class="release latest" id="v2-0-0">
         <div class="rel-head">
-          <div class="rel-ver">v1.5.0 <span class="tag">Live · Chrome / Firefox / Edge</span></div>
+          <div class="rel-ver">v2.0.0 <span class="tag">Submitted · Chrome / Firefox / Edge</span></div>
+          <span class="rel-date">2026-12-25</span>
+        </div>
+        <ul>
+          <li><strong>Zero-MCP Web AI → Local Obsidian Vault Diff &amp; Patch Lab + Karpathy LLM Wiki Compiler.</strong> Switch <code>@Vault</code> (<code>Alt+Shift+V</code>) into <strong>Patch / Wiki</strong> mode or use 0-prompt <strong>Clip Reply → Note</strong> on any of the 8 AI platforms. KeepThread detects unconsumed <code>&lt;vault_patch&gt;</code> / <code>```keepthread-patch</code> blocks automatically, computes real-disk Myers/LCS green/red unified diffs (<code>create</code>, <code>append_section</code>, <code>replace_section</code>, <code>update_properties</code>), enforces strict Vault path safety and Compare-And-Swap hash checks inside Web Locks so concurrent Obsidian edits are never clobbered, and stores pre-images locally for <strong>1-click Undo</strong>. Lifetime Pro unlocks multi-file batch patching, auto-maintained <code>wiki/index.md</code> &amp; <code>wiki/log.md</code> compilation, and Firefox drop-in <code>Patch .zip</code> export (Free includes unlimited Diff previews + 3 single-file Vault patches).</li>
+          <li><strong>Passive In-Page Vault Radar &amp; 1-Click Live Cross-AI Handoff.</strong> A sub-5ms local BM25 + CJK bigram + title/alias Radar quietly surfaces matching Obsidian notes as you type for 1-click context injection. Click <strong>Handoff ↗</strong> on the floating pill to jump mid-thread across all 8 AI platforms with 4 tailored intent presets (<em>Critique &amp; Audit</em>, <em>Continue Research</em>, <em>Summarize</em>, <em>Code Review</em>), preserving recalled Vault context across auth redirects and automatically weaving Cross-AI <code>[[lineage]]</code> links back into Obsidian.</li>
+          <li><strong>100% Local Official Full-History Importer (ChatGPT &amp; Claude <code>.zip</code> / <code>conversations.json</code>).</strong> Drag and drop official ChatGPT exports (including large multi-shard <code>conversations-000.json</code>…<code>N.json</code> ZIP archives with streamed decompression, active-branch DAG reconstruction, and internal tool-call filtering) or Claude exports (preserving thinking traces and whitelisted Artifacts / <code>create_file</code> blocks) strictly offline. Filter by date, minimum turn count, keyword, or "not yet imported" to avoid digital landfill, then batch-import without duplicates (parsing &amp; filtering are 100% free; up to 20 threads free, unlimited in Lifetime Pro).</li>
+          <li><strong>Zero new browser permissions.</strong> Continues running 100% locally with the exact same <code>storage</code>, <code>activeTab</code>, and 21 narrow host permissions.</li>
+        </ul>
+      </article>
+
+      <article class="release" id="v1-5-0">
+        <div class="rel-head">
+          <div class="rel-ver">v1.5.0 <span class="tag tag-purple">Live · Chrome / Firefox / Edge</span></div>
           <span class="rel-date">2026-12-14</span>
         </div>
         <ul>
